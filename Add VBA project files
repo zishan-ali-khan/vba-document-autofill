@@ -1,0 +1,171 @@
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Sheet5"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Sheet4"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Sheet1"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "ThisWorkbook"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Sheet3"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Sheet2"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = True
+
+# IP Document Generator (Excel + Word macro)
+
+An Excel workbook with a macro that prepares **Power of Attorney, Deed and Letter of
+Consent** documents for a whole project. The team only **types the owner details into
+Excel and clicks one button**. No coding knowledge is needed.
+
+> Inspired by a real workflow from my work as a Senior IP Analyst: preparing hundreds of
+> IP documents by hand. **All templates and data here are fake samples and the wording is
+> not legal text.**
+
+## The problem
+
+For every project the team receives an **FRF** with the owner details, the list of patents
+and trademarks, and the change required (change of name, change of address, assignment...).
+Depending on the change, different documents are needed. Filling each template by hand is
+slow and error-prone, and every document must end with a table of the cases it covers.
+
+## What it does
+
+1. The user types the owners in the `FRF` sheet and the patents / trademarks in the `Cases` sheet.
+2. The user clicks **CREATE DOCUMENTS**.
+3. For every row the macro **checks the data first** (missing data, wrong entity type, invalid date, unknown change type, no cases...).
+4. It looks up in the `Rules` sheet which documents the change needs.
+5. It opens the template from the **templates folder** (never changes it), fills owner name, entity type, filing date and other details, and adds the **table of cases**.
+6. It saves the new documents in a **new folder for that project** inside the output folder.
+7. It writes `Status`, `Documents_Created`, `Exception_Reason` and `Warnings` next to each row.
+
+The template's **font is kept**: placeholders are replaced with Word's own Find and Replace, and
+the cases table copies the font of the template's main text.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `IP_Document_Generator_SETUP.xlsx` | The workbook (sheets: Start Here, FRF, Cases, Settings, Rules), with fake sample data |
+| `IPDocGenerator.bas` | The macro code (imported once into the workbook) |
+| `Templates/` | Sample Word templates with `{{PLACEHOLDERS}}` |
+| `Output/` | Created documents appear here, one folder per Project_ID |
+| `TEAM_GUIDE.md` | One page for the non-technical team |
+
+## One-time setup (administrator, about 10 minutes)
+
+1. Put the whole folder somewhere on your computer or network drive, for example `D:\IP_Doc_Generator`. **Not** in OneDrive/SharePoint online links.
+2. If the folder came from a ZIP or the internet: right-click `IP_Document_Generator_SETUP.xlsx`, choose **Properties**, tick **Unblock** at the bottom, click **OK**. (Windows blocks macros otherwise.)
+3. Open the workbook in desktop Excel. If a yellow bar appears, click **Enable Editing**.
+4. Press **Alt+F11** (VBA editor). Choose **File, Import File...** and select `IPDocGenerator.bas`. Close the VBA editor.
+5. **File, Save As**, type **Excel Macro-Enabled Workbook (*.xlsm)**, name it `IP_Document_Generator.xlsm`.
+6. Press **Alt+F8**, choose **SetupButtons**, click **Run**. Five buttons appear on the `Start Here` sheet.
+7. Click **Choose templates folder** and **Choose output folder** (or leave the Settings cells empty to use the `Templates` and `Output` folders next to the workbook).
+8. Test with the sample data (see below), then click **Clear all and start a new project**.
+
+If Excel says macros are blocked: **File, Options, Trust Center, Trust Center Settings, Macro Settings**, allow macros for the trusted folder, or add the folder under **Trusted Locations**.
+
+## Test with the sample data
+
+Click **CREATE DOCUMENTS** on the sample data. You should get:
+
+| Owner | Expected result |
+|---|---|
+| Northwind Motors AG | Done: 3 documents (Assignment) |
+| Kaito Precision Co., Ltd. | Done: 2 documents (Change of Name) |
+| Brightline Engineering Ltd | Done: 1 document (Change of Address) |
+| Orchid Pharma Holdings | Exception: `Entity_Type is missing` |
+| Lakeview University | Exception: `Filing_Date is not a valid date` |
+| Sunrise Textiles Ltd | Exception: `Change_Type 'Merger' has no document rule` |
+| Atlas Robotics Inc | Exception: `New_Name is missing (needed for Change of Name)` |
+| Zenith Foods Pvt Ltd | Exception: `No cases found for this owner in the Cases sheet` |
+
+Six Word files appear in `Output\PRJ-001`. Open the Deed: the owner details are filled, the font
+matches the template, and a table of 12 cases sits under the heading.
+
+## Preparing your own templates
+
+Write placeholders in double curly brackets inside the Word template (`.docx`):
+
+| Placeholder | Filled with |
+|---|---|
+| `{{OWNER_NAME}}` | Owner_Name |
+| `{{ENTITY_TYPE}}` | Entity_Type |
+| `{{FILING_DATE}}` | Filing_Date (format set on the Settings sheet) |
+| `{{CHANGE_TYPE}}` | Change_Type |
+| `{{ADDRESS}}`, `{{NEW_ADDRESS}}` | Address, New_Address |
+| `{{NEW_NAME}}` | New_Name |
+| `{{PROJECT_ID}}` | Project_ID |
+| `{{TODAY}}` | date the document was made |
+| `{{CASES_TABLE}}` (optional) | alone in its own paragraph: where the table of cases goes. Without it, the table is added at the end |
+
+Placeholders also work in headers, footers and tables. Save the templates in the templates folder
+and make sure the file names match the `Settings` sheet.
+
+## Changing the rules (no coding)
+
+- `Rules` sheet: which documents each change type needs (Yes/No) and which FRF columns must be filled.
+- `Settings` sheet: folders, template file names, allowed entity types, date format.
+
+The rules in this repository are **examples**. Use your team's real rules.
+
+## Requirements and limits
+
+- Windows with desktop **Microsoft Excel and Word** (the macro starts Word in the background).
+- Not for Mac, and **not for Excel on the web**: Excel for the web cannot run VBA macros.
+- Do not rename sheets or change the column order.
+- Windows allows file paths up to about 260 characters, so keep folder names short.
+- Never put real client data or real templates in a public repository.
+
+## Online alternative (Power Automate)
+
+An online version is possible with **Power Automate** and the *Populate a Microsoft Word template*
+action, but it works differently: templates must contain Word content controls (not `{{ }}`),
+files must be stored in OneDrive or SharePoint, the action is a premium connector, and tables
+need a repeating-section control. It needs a separate design, so it is not included here.
